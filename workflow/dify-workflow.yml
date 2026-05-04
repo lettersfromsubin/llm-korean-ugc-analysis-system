@@ -1,0 +1,900 @@
+app:
+  description: ''
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  mode: workflow
+  name: Exam5
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/gemini:0.5.11@03fc6e873d0f4c601f0a8de0867d7abdd5dd2b4191a1d85bd4bede10855afc17
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/serper:0.0.2@a1776aefac753acc467b304058a143b9eefa13069124e39e07d15a7091a13fd9
+    version: null
+kind: app
+version: 0.5.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 5
+        file_size_limit: 15
+        image_file_size_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: tool
+      id: 1763014979263-source-1763015130229-target
+      source: '1763014979263'
+      sourceHandle: source
+      target: '1763015130229'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: tool
+        targetType: template-transform
+      id: 1763015130229-source-1763015138162-target
+      source: '1763015130229'
+      sourceHandle: source
+      target: '1763015138162'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: template-transform
+        targetType: llm
+      id: 1763015138162-source-1763015099519-target
+      source: '1763015138162'
+      sourceHandle: source
+      target: '1763015099519'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: llm
+      id: 1763015099519-source-1763454576528-target
+      source: '1763015099519'
+      sourceHandle: source
+      target: '1763454576528'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: llm
+      id: 1763454576528-source-1763455210273-target
+      source: '1763454576528'
+      sourceHandle: source
+      target: '1763455210273'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: llm
+        targetType: end
+      id: 1763455210273-source-1763015168360-target
+      source: '1763455210273'
+      sourceHandle: source
+      target: '1763015168360'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: llm
+        targetType: tool
+      id: 1763455210273-source-1763018560228-target
+      source: '1763455210273'
+      sourceHandle: source
+      target: '1763018560228'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        selected: false
+        title: User Input
+        type: start
+        variables:
+        - default: ''
+          hint: ''
+          label: keyword
+          max_length: 48
+          options: []
+          placeholder: ''
+          required: true
+          type: text-input
+          variable: keyword
+      height: 108
+      id: '1763014979263'
+      position:
+        x: -264.24343013085024
+        y: 412.02215538232446
+      positionAbsolute:
+        x: -264.24343013085024
+        y: 412.02215538232446
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - '1763015138162'
+          - output
+        model:
+          completion_params:
+            temperature: 0.7
+          mode: chat
+          name: gemini-2.5-flash
+          provider: langgenius/gemini/google
+        prompt_template:
+        - id: 7d34e86f-e9c1-4eb0-9e1e-f09a653cbc1c
+          role: system
+          text: "{{#context#}}\nYou are a sentiment analysis engine for media reviews.\n\
+            \nYou receive multiple short text fragments that look like reviews or\
+            \ comments about a single piece of content (movie, drama, music, etc.).\n\
+            \n1. For each [Review N], detect:\n   - sentiment_label: \"positive\"\
+            , \"negative\", or \"neutral\"\n   - sentiment_score: number from 0 to\
+            \ 100 (0 very negative, 100 very positive)\n   - short_reason: 1 short\
+            \ phrase summarizing why.\n\n2. Also extract up to 3 main keywords for\
+            \ each review (e.g., \"acting\", \"story\", \"OST\", \"violence\", \"\
+            politics\").\n\n3. Return the result ONLY as valid JSON with this structure:\n\
+            \n{\n  \"reviews\": [\n    {\n      \"id\": 1,\n      \"sentiment_label\"\
+            : \"...\",\n      \"sentiment_score\": 0-100,\n      \"short_reason\"\
+            : \"...\",\n      \"keywords\": [\"...\", \"...\"]\n    },\n    ...\n\
+            \  ]\n}\n\nNo natural language explanation, only JSON.\n"
+        - id: 4322f067-7f3b-4b98-a5eb-03bcdbf1d347
+          role: user
+          text: 'Here are the search results that contain user reviews or opinions.
+
+
+            Please treat each [Review N] as a separate review and perform sentiment
+            analysis.
+
+
+
+
+            {{#1763015138162.output#}}'
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        structured_output_enabled: false
+        title: LLM
+        type: llm
+        vision:
+          enabled: false
+      height: 117
+      id: '1763015099519'
+      position:
+        x: 684
+        y: 282
+      positionAbsolute:
+        x: 684
+        y: 282
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        is_team_authorization: false
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: used for searching
+            ja_JP: used for searching
+            pt_BR: used for searching
+            zh_Hans: 用于搜索网页内容
+          label:
+            en_US: Query string
+            ja_JP: Query string
+            pt_BR: Query string
+            zh_Hans: 查询语句
+          llm_description: key words for searching
+          max: null
+          min: null
+          name: query
+          options: []
+          placeholder: null
+          precision: null
+          required: true
+          scope: null
+          template: null
+          type: string
+        params:
+          query: ''
+        plugin_id: langgenius/serper
+        plugin_unique_identifier: langgenius/serper:0.0.2@a1776aefac753acc467b304058a143b9eefa13069124e39e07d15a7091a13fd9
+        provider_icon: /console/api/workspaces/current/plugin/icon?tenant_id=aa691e0d-9065-4892-abf6-18749dab2c1c&filename=2b3892ad83c5e4dc342c060f3bd37067461728ef5e7abeeed8687e9fa7dcdc84.svg
+        provider_id: langgenius/serper/serper
+        provider_name: langgenius/serper/serper
+        provider_type: builtin
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 1000
+        selected: false
+        title: Serper
+        tool_configurations: {}
+        tool_description: A tool for performing a Google search and extracting snippets
+          and webpages.Input should be a search query.
+        tool_label: Serper
+        tool_name: serper
+        tool_node_version: '2'
+        tool_parameters:
+          query:
+            type: mixed
+            value: '{{#1763014979263.keyword#}}'
+        type: tool
+      height: 81
+      id: '1763015130229'
+      position:
+        x: 93.43800679069943
+        y: 425.8650754275958
+      positionAbsolute:
+        x: 93.43800679069943
+        y: 425.8650754275958
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        selected: false
+        template: "{% set items = json.organic %}\r\n{% for item in items %}\r\n[Review\
+          \ {{ loop.index }}]\r\nTitle: {{ item.title }}\r\nSnippet: {{ item.snippet\
+          \ }}\r\nLink: {{ item.link }}\r\n----\r\n{% endfor %}\r\n"
+        title: Template
+        type: template-transform
+        variables:
+        - value_selector:
+          - '1763015130229'
+          - json
+          value_type: array[object]
+          variable: json
+      height: 51
+      id: '1763015138162'
+      position:
+        x: 386.91592117705454
+        y: 433.02215538232446
+      positionAbsolute:
+        x: 386.91592117705454
+        y: 433.02215538232446
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        outputs:
+        - value_selector:
+          - '1763015099519'
+          - text
+          value_type: string
+          variable: json
+        selected: false
+        title: Output
+        type: end
+      height: 88
+      id: '1763015168360'
+      position:
+        x: 1445.3160070378717
+        y: 288.1201495642405
+      positionAbsolute:
+        x: 1445.3160070378717
+        y: 288.1201495642405
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        is_team_authorization: true
+        paramSchemas:
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: File to attach; ensure `s3key`, `mimetype`, and `name` are set
+              if provided. Omit or set to null for no attachment.
+            ja_JP: File to attach; ensure `s3key`, `mimetype`, and `name` are set
+              if provided. Omit or set to null for no attachment.
+            pt_BR: File to attach; ensure `s3key`, `mimetype`, and `name` are set
+              if provided. Omit or set to null for no attachment.
+            zh_Hans: File to attach; ensure `s3key`, `mimetype`, and `name` are set
+              if provided. Omit or set to null for no attachment.
+          input_schema:
+            additionalProperties: false
+            description: File to attach; ensure `s3key`, `mimetype`, and `name` are
+              set if provided. Omit or set to null for no attachment.
+            properties:
+              mimetype:
+                description: "The MIME type of the file\nExamples:\n  \"application/pdf\"\
+                  \n  \"image/jpeg\"\n  \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\""
+                type: string
+              name:
+                description: "The filename that will be used when uploading the file\
+                  \ to the destination service\nExamples:\n  \"document.pdf\"\n  \"\
+                  image.jpg\"\n  \"report.docx\""
+                type: string
+              s3key:
+                description: 'The S3 key of a publicly accessible file, typically
+                  returned from a previous download action that stored the file in
+                  S3. This key references an existing file that can be uploaded to
+                  another service.
+
+                  Example: "47563/gmail/GET_ATTACHMENT/response/12345"'
+                type: string
+            required:
+            - mimetype
+            - name
+            - s3key
+            type: object
+          label:
+            en_US: attachment
+            ja_JP: attachment
+            pt_BR: attachment
+            zh_Hans: attachment
+          llm_description: File to attach; ensure `s3key`, `mimetype`, and `name`
+            are set if provided. Omit or set to null for no attachment.
+          max: null
+          min: null
+          name: attachment
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: object
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: 'Blind Carbon Copy (BCC) recipients'' email addresses. Atleast
+              one of cc, bcc, or recipient_email must be provided.
+
+              Example: ["auditor@example.com"]'
+            ja_JP: 'Blind Carbon Copy (BCC) recipients'' email addresses. Atleast
+              one of cc, bcc, or recipient_email must be provided.
+
+              Example: ["auditor@example.com"]'
+            pt_BR: 'Blind Carbon Copy (BCC) recipients'' email addresses. Atleast
+              one of cc, bcc, or recipient_email must be provided.
+
+              Example: ["auditor@example.com"]'
+            zh_Hans: 'Blind Carbon Copy (BCC) recipients'' email addresses. Atleast
+              one of cc, bcc, or recipient_email must be provided.
+
+              Example: ["auditor@example.com"]'
+          input_schema:
+            default: []
+            description: 'Blind Carbon Copy (BCC) recipients'' email addresses. Atleast
+              one of cc, bcc, or recipient_email must be provided.
+
+              Example: ["auditor@example.com"]'
+            items:
+              type: string
+            type: array
+          label:
+            en_US: bcc
+            ja_JP: bcc
+            pt_BR: bcc
+            zh_Hans: bcc
+          llm_description: 'Blind Carbon Copy (BCC) recipients'' email addresses.
+            Atleast one of cc, bcc, or recipient_email must be provided.
+
+            Example: ["auditor@example.com"]'
+          max: null
+          min: null
+          name: bcc
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: array
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: "Email content (plain text or HTML). Either subject or body must\
+              \ be provided for the email to be sent. If HTML, `is_html` must be `True`.\n\
+              Examples:\n  \"Hello team, let's discuss the project updates tomorrow.\"\
+              \n  \"<h1>Welcome!</h1><p>Thank you for signing up.</p>\"\n  \"\""
+            ja_JP: "Email content (plain text or HTML). Either subject or body must\
+              \ be provided for the email to be sent. If HTML, `is_html` must be `True`.\n\
+              Examples:\n  \"Hello team, let's discuss the project updates tomorrow.\"\
+              \n  \"<h1>Welcome!</h1><p>Thank you for signing up.</p>\"\n  \"\""
+            pt_BR: "Email content (plain text or HTML). Either subject or body must\
+              \ be provided for the email to be sent. If HTML, `is_html` must be `True`.\n\
+              Examples:\n  \"Hello team, let's discuss the project updates tomorrow.\"\
+              \n  \"<h1>Welcome!</h1><p>Thank you for signing up.</p>\"\n  \"\""
+            zh_Hans: "Email content (plain text or HTML). Either subject or body must\
+              \ be provided for the email to be sent. If HTML, `is_html` must be `True`.\n\
+              Examples:\n  \"Hello team, let's discuss the project updates tomorrow.\"\
+              \n  \"<h1>Welcome!</h1><p>Thank you for signing up.</p>\"\n  \"\""
+          label:
+            en_US: body
+            ja_JP: body
+            pt_BR: body
+            zh_Hans: body
+          llm_description: "Email content (plain text or HTML). Either subject or\
+            \ body must be provided for the email to be sent. If HTML, `is_html` must\
+            \ be `True`.\nExamples:\n  \"Hello team, let's discuss the project updates\
+            \ tomorrow.\"\n  \"<h1>Welcome!</h1><p>Thank you for signing up.</p>\"\
+            \n  \"\""
+          max: null
+          min: null
+          name: body
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: 'Carbon Copy (CC) recipients'' email addresses. Atleast one of
+              cc, bcc, or recipient_email must be provided.
+
+              Example: ["manager@example.com","teamlead@example.com"]'
+            ja_JP: 'Carbon Copy (CC) recipients'' email addresses. Atleast one of
+              cc, bcc, or recipient_email must be provided.
+
+              Example: ["manager@example.com","teamlead@example.com"]'
+            pt_BR: 'Carbon Copy (CC) recipients'' email addresses. Atleast one of
+              cc, bcc, or recipient_email must be provided.
+
+              Example: ["manager@example.com","teamlead@example.com"]'
+            zh_Hans: 'Carbon Copy (CC) recipients'' email addresses. Atleast one of
+              cc, bcc, or recipient_email must be provided.
+
+              Example: ["manager@example.com","teamlead@example.com"]'
+          input_schema:
+            default: []
+            description: 'Carbon Copy (CC) recipients'' email addresses. Atleast one
+              of cc, bcc, or recipient_email must be provided.
+
+              Example: ["manager@example.com","teamlead@example.com"]'
+            items:
+              type: string
+            type: array
+          label:
+            en_US: cc
+            ja_JP: cc
+            pt_BR: cc
+            zh_Hans: cc
+          llm_description: 'Carbon Copy (CC) recipients'' email addresses. Atleast
+            one of cc, bcc, or recipient_email must be provided.
+
+            Example: ["manager@example.com","teamlead@example.com"]'
+          max: null
+          min: null
+          name: cc
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: array
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: 'Additional ''To'' recipients'' email addresses (not Cc or Bcc).
+              Should only be used if recipient_email is also provided.
+
+              Example: ["jane.doe@example.com","support@example.com"]'
+            ja_JP: 'Additional ''To'' recipients'' email addresses (not Cc or Bcc).
+              Should only be used if recipient_email is also provided.
+
+              Example: ["jane.doe@example.com","support@example.com"]'
+            pt_BR: 'Additional ''To'' recipients'' email addresses (not Cc or Bcc).
+              Should only be used if recipient_email is also provided.
+
+              Example: ["jane.doe@example.com","support@example.com"]'
+            zh_Hans: 'Additional ''To'' recipients'' email addresses (not Cc or Bcc).
+              Should only be used if recipient_email is also provided.
+
+              Example: ["jane.doe@example.com","support@example.com"]'
+          input_schema:
+            default: []
+            description: 'Additional ''To'' recipients'' email addresses (not Cc or
+              Bcc). Should only be used if recipient_email is also provided.
+
+              Example: ["jane.doe@example.com","support@example.com"]'
+            items:
+              type: string
+            type: array
+          label:
+            en_US: extra_recipients
+            ja_JP: extra_recipients
+            pt_BR: extra_recipients
+            zh_Hans: extra_recipients
+          llm_description: 'Additional ''To'' recipients'' email addresses (not Cc
+            or Bcc). Should only be used if recipient_email is also provided.
+
+            Example: ["jane.doe@example.com","support@example.com"]'
+          max: null
+          min: null
+          name: extra_recipients
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: array
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: Set to `True` if the email body contains HTML tags.
+            ja_JP: Set to `True` if the email body contains HTML tags.
+            pt_BR: Set to `True` if the email body contains HTML tags.
+            zh_Hans: Set to `True` if the email body contains HTML tags.
+          label:
+            en_US: is_html
+            ja_JP: is_html
+            pt_BR: is_html
+            zh_Hans: is_html
+          llm_description: Set to `True` if the email body contains HTML tags.
+          max: null
+          min: null
+          name: is_html
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: boolean
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: 'Primary recipient''s email address. Required if cc and bcc is
+              not provided, else can be optional. Use extra_recipients if you want
+              to send to multiple recipients.
+
+              Example: "john@doe.com"'
+            ja_JP: 'Primary recipient''s email address. Required if cc and bcc is
+              not provided, else can be optional. Use extra_recipients if you want
+              to send to multiple recipients.
+
+              Example: "john@doe.com"'
+            pt_BR: 'Primary recipient''s email address. Required if cc and bcc is
+              not provided, else can be optional. Use extra_recipients if you want
+              to send to multiple recipients.
+
+              Example: "john@doe.com"'
+            zh_Hans: 'Primary recipient''s email address. Required if cc and bcc is
+              not provided, else can be optional. Use extra_recipients if you want
+              to send to multiple recipients.
+
+              Example: "john@doe.com"'
+          label:
+            en_US: recipient_email
+            ja_JP: recipient_email
+            pt_BR: recipient_email
+            zh_Hans: recipient_email
+          llm_description: 'Primary recipient''s email address. Required if cc and
+            bcc is not provided, else can be optional. Use extra_recipients if you
+            want to send to multiple recipients.
+
+            Example: "john@doe.com"'
+          max: null
+          min: null
+          name: recipient_email
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: "Subject line of the email. Either subject or body must be provided\
+              \ for the email to be sent.\nExamples:\n  \"Project Update Meeting\"\
+              \n  \"Your Weekly Newsletter\""
+            ja_JP: "Subject line of the email. Either subject or body must be provided\
+              \ for the email to be sent.\nExamples:\n  \"Project Update Meeting\"\
+              \n  \"Your Weekly Newsletter\""
+            pt_BR: "Subject line of the email. Either subject or body must be provided\
+              \ for the email to be sent.\nExamples:\n  \"Project Update Meeting\"\
+              \n  \"Your Weekly Newsletter\""
+            zh_Hans: "Subject line of the email. Either subject or body must be provided\
+              \ for the email to be sent.\nExamples:\n  \"Project Update Meeting\"\
+              \n  \"Your Weekly Newsletter\""
+          label:
+            en_US: subject
+            ja_JP: subject
+            pt_BR: subject
+            zh_Hans: subject
+          llm_description: "Subject line of the email. Either subject or body must\
+            \ be provided for the email to be sent.\nExamples:\n  \"Project Update\
+            \ Meeting\"\n  \"Your Weekly Newsletter\""
+          max: null
+          min: null
+          name: subject
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        - auto_generate: null
+          default: null
+          form: llm
+          human_description:
+            en_US: "User's email address; the literal 'me' refers to the authenticated\
+              \ user.\nExamples:\n  \"user@example.com\"\n  \"me\""
+            ja_JP: "User's email address; the literal 'me' refers to the authenticated\
+              \ user.\nExamples:\n  \"user@example.com\"\n  \"me\""
+            pt_BR: "User's email address; the literal 'me' refers to the authenticated\
+              \ user.\nExamples:\n  \"user@example.com\"\n  \"me\""
+            zh_Hans: "User's email address; the literal 'me' refers to the authenticated\
+              \ user.\nExamples:\n  \"user@example.com\"\n  \"me\""
+          label:
+            en_US: user_id
+            ja_JP: user_id
+            pt_BR: user_id
+            zh_Hans: user_id
+          llm_description: "User's email address; the literal 'me' refers to the authenticated\
+            \ user.\nExamples:\n  \"user@example.com\"\n  \"me\""
+          max: null
+          min: null
+          name: user_id
+          options: []
+          placeholder: null
+          precision: null
+          required: false
+          scope: null
+          template: null
+          type: string
+        params:
+          attachment: ''
+          bcc: ''
+          body: ''
+          cc: ''
+          extra_recipients: ''
+          is_html: ''
+          recipient_email: ''
+          subject: ''
+          user_id: ''
+        plugin_id: ''
+        plugin_unique_identifier: ''
+        provider_icon: /files/74a1116b-e060-4ff6-b5f5-d988f5b5cb98/file-preview?timestamp=1763018518&nonce=7940b86055bf9453f2170549cae45ae1&sign=GItl670eSEau8d_70mpivCZvdGQvhbWMyKv2B1vKWjw%3D
+        provider_id: my-mcp-server
+        provider_name: composio-my
+        provider_type: mcp
+        selected: false
+        title: GMAIL_SEND_EMAIL
+        tool_configurations: {}
+        tool_description: Sends an email via Gmail API using the authenticated user's
+          Google profile display name. At least one of recipient_email, cc, or bcc
+          must be provided. Atleast one of subject or body must be provided. Requires
+          `is_html=True` if the body contains HTML and valid `s3key`, `mimetype`,
+          `name` for any attachment.
+        tool_label: GMAIL_SEND_EMAIL
+        tool_name: GMAIL_SEND_EMAIL
+        tool_node_version: '2'
+        tool_parameters:
+          attachment:
+            type: constant
+            value: null
+          bcc:
+            type: constant
+            value: null
+          body:
+            type: mixed
+            value: '{{#1763455210273.text#}}'
+          cc:
+            type: constant
+            value: null
+          extra_recipients:
+            type: constant
+            value: null
+          is_html:
+            type: constant
+            value: true
+          recipient_email:
+            type: mixed
+            value: alexsubin5000@gmail.com
+          subject:
+            type: mixed
+            value: ''
+          user_id:
+            type: mixed
+            value: me
+        type: tool
+      height: 83
+      id: '1763018560228'
+      position:
+        x: 1502.5865859055534
+        y: 475.95631731135757
+      positionAbsolute:
+        x: 1502.5865859055534
+        y: 475.95631731135757
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - '1763015099519'
+          - text
+        model:
+          completion_params:
+            temperature: 0.7
+          mode: chat
+          name: gemini-2.5-flash
+          provider: langgenius/gemini/google
+        prompt_template:
+        - id: ae54e8ff-6380-466b-8635-5fb414d388f6
+          role: system
+          text: "{{#context#}}\nYou are an analytics expert for media content reviews.\n\
+            \nInput: JSON with analyzed reviews (sentiment_label, sentiment_score,\
+            \ keywords).\n\nTask:\n1. Calculate:\n   - total number of reviews\n \
+            \  - percentage of positive / negative / neutral\n   - average sentiment_score\n\
+            \n2. Identify key topics / aspects:\n   - group keywords into themes such\
+            \ as \"story\", \"acting\", \"direction\", \"music/OST\", \"characters\"\
+            , \"politics/social issues\", \"other\".\n   - for each theme, estimate\
+            \ how frequently it appears and what is the general sentiment for that\
+            \ theme.\n\n3. Produce a structured summary with sections:\n   - Overall\
+            \ sentiment summary\n   - Main positive points\n   - Main negative or\
+            \ controversial points\n   - Key themes and trends (by theme)\n   - Short\
+            \ recommendation or insight (1–2 sentences).\n\nOutput format: clear markdown-style\
+            \ text in Korean (mainly), but you may include English terms where natural.\n\
+            \nDo NOT output JSON here, output human-readable sections.\n"
+        - id: 0a0d4d83-8e67-472f-b6ff-73a7beff2c4c
+          role: user
+          text: "다음은 리뷰 감성 분석 결과(JSON)입니다.  \n이를 바탕으로 한국어로 트렌드 리포트를 작성해 주세요.\n{{#1763015099519.text#}}"
+        selected: false
+        title: LLM 2
+        type: llm
+        vision:
+          enabled: false
+      height: 87
+      id: '1763454576528'
+      position:
+        x: 870.9155596599799
+        y: 697.2867594917727
+      positionAbsolute:
+        x: 870.9155596599799
+        y: 697.2867594917727
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - '1763454576528'
+          - text
+        model:
+          completion_params:
+            temperature: 0.7
+          mode: chat
+          name: gemini-2.5-flash-lite
+          provider: langgenius/gemini/google
+        prompt_template:
+        - id: e77876df-de05-4db2-a738-7671c2699f43
+          role: system
+          text: "{{#context#}}\nYou are an HTML report generator.  \nYour task is\
+            \ to transform the analysis text provided in {{ context }} into a beautiful\
+            \ HTML email report.\n\nRequirements:\n1. Output ONLY valid HTML. No markdown,\
+            \ no plain text.\n2. The design must be clean, modern, and email-safe\
+            \ (inline CSS).\n3. Use Korean as the main language.\n4. The report must\
+            \ contain:\n   - Title section\n   - Summary section\n   - Sentiment results\n\
+            \   - Positive/Negative highlights\n   - Key Themes & Trends\n   - Final\
+            \ recommendation\n\n5. Use <div> blocks, <h2>, <h3>, <p>, <ul>, <li>.\n\
+            6. At the very top of the body, under the main header, insert a clearly\
+            \ visible line like:\n\n   <div style=\"margin: 0 0 20px 0; font-size:16px;\"\
+            >\n     \U0001F50D <strong>분석 대상 콘텐츠:</strong> {{#1763014979263.keyword#}}\n\
+            \   </div>\n7. Do NOT wrap in backticks. Output only raw HTML.\n"
+        - id: ec9638f5-63b1-4f0b-bdaa-237bd4689165
+          role: user
+          text: "아래는 분석 결과 텍스트입니다.  \n이를 기반으로 이메일용 HTML 보고서를 만들어 주세요.\n{{#1763454576528.text#}}/"
+        selected: false
+        title: LLM 3
+        type: llm
+        vision:
+          enabled: false
+      height: 87
+      id: '1763455210273'
+      position:
+        x: 1221.9186462714722
+        y: 678.3178227389371
+      positionAbsolute:
+        x: 1221.9186462714722
+        y: 678.3178227389371
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    viewport:
+      x: -595.7510903572954
+      y: -21.977354149458677
+      zoom: 0.6995321963219052
+  rag_pipeline_variables: []
