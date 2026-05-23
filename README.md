@@ -12,6 +12,18 @@ The system automatically:
 
 ---
 
+### Role
+- End-to-End AI System Development
+- LLM Pipeline Design & Implementation
+- Korean UGC Data Collection Pipeline Development
+- Multi-Stage Sentiment Analysis System Development
+- Report Automation & Deployment Pipeline Design
+
+### Contribution
+100% (Individual Project)
+
+---
+
 ## ⚙️ System Architecture
 
 User Input → Naver API → Preprocessing → LLM Pipeline → HTML Report → Email Delivery
